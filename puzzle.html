@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily puzzle</title>
+<style>
+  body { font: 20px system-ui, sans-serif; text-align: center; background: #1d1b3a; color: #fff; padding: 20px; }
+  input, button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 0; }
+  input { width: 140px; text-transform: uppercase; }
+  li { list-style: none; letter-spacing: 4px; margin: 6px; }
+  ul { padding: 0; }
+  a { color: #ffd43b; }
+</style>
+</head>
+<body>
+<a href="index.html">← Menu</a>
+<h1>Daily puzzle</h1>
+<p id="goal"></p>
+<ul id="steps"></ul>
+<form id="form">
+  <input id="word" maxlength="4" required aria-label="Your word" autocomplete="off">
+  <button>Try</button>
+</form>
+<p id="message"></p>
+<button id="next">New game</button>
+
+<script>
+const puzzles = [["cold", "warm"], ["head", "tail"], ["lead", "gold"], ["love", "hate"]];
+const words = ("cold cord card ward warm word wore worm wood fold gold hold bold told colt coat " +
+  "cart care core corn born barn bard hard harm farm form fort ford lord load lead goad goat " +
+  "road read head heal heat meat seat teal tell tall tail toil tool bell ball call hall hill " +
+  "love hove have hate late lake like live line dove move more mole male mate made wade wave " +
+  "cave came cane lane land band sand hand hard herd held bald bail mail main pain pail").split(" ");
+
+const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+let number = day % puzzles.length;
+let [start, goal] = puzzles[number];
+let current = start, count = 0;
+const $ = (id) => document.getElementById(id);
+
+function show(word) {
+  const li = document.createElement("li");
+  li.textContent = word.toUpperCase();
+  $("steps").append(li);
+}
+
+$("goal").textContent = "Turn " + start.toUpperCase() + " into " + goal.toUpperCase();
+show(start);
+
+$("form").onsubmit = (event) => {
+  event.preventDefault();
+  const word = $("word").value.toLowerCase().trim();
+  const changed = [...current].filter((letter, i) => letter !== word[i]).length;
+
+  if (word.length !== 4 || changed !== 1) {
+    $("message").textContent = "Change exactly one letter.";
+  } else if (!words.includes(word)) {
+    $("message").textContent = "That word isn't in our list.";
+  } else {
+    current = word;
+    count++;
+    show(word);
+    $("word").value = "";
+    $("message").textContent = "";
+    if (word === goal) {
+      $("message").textContent = "Solved in " + count + " steps! 🎉";
+      $("form").hidden = true;
+    }
+  }
+};
+$("next").onclick = () => {
+  number = (number + 1) % puzzles.length;
+  [start, goal] = puzzles[number];
+  current = start;
+  count = 0;
+  $("steps").replaceChildren();
+  $("form").hidden = false;
+  $("word").value = "";
+  $("message").textContent = "";
+  $("goal").textContent = "Turn " + start.toUpperCase() + " into " + goal.toUpperCase();
+  show(start);
+};
+</script>
+</body>
+</html>

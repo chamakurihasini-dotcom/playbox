@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus escape</title>
+<style>
+  body { font: 20px system-ui, sans-serif; text-align: center; max-width: 500px; margin: auto; background: #1d1b3a; color: #fff; padding: 20px; }
+  input, button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 0; }
+  a { color: #ffd43b; }
+</style>
+</head>
+<body>
+<a href="index.html">← Menu</a>
+<h1>Campus escape</h1>
+<h2 id="room"></h2>
+<p id="clue"></p>
+<form id="form">
+  <input id="answer" required autocomplete="off" aria-label="Your answer">
+  <button>Unlock</button>
+</form>
+<p id="message"></p>
+<button id="restart">Start again</button>
+
+<script>
+const rooms = [
+  { room: "Library", clue: "I have many pages but I am not a website. You borrow me. What am I?", answer: "book" },
+  { room: "Computer lab", clue: "I have keys but open no doors. What am I?", answer: "keyboard" },
+  { room: "Classroom", clue: "The more I teach, the smaller I get. What am I?", answer: "chalk" },
+  { room: "Canteen", clue: "What comes next: 2, 6, 12, 20, ...?", answer: "30" },
+  { room: "Main gate", clue: "What has hands but cannot clap?", answer: "clock" }
+];
+const $ = (id) => document.getElementById(id);
+let level = 0;
+
+function show() {
+  const done = level === rooms.length;
+  $("room").textContent = done ? "You escaped! 🎉" : rooms[level].room + " (" + (level + 1) + "/" + rooms.length + ")";
+  $("clue").textContent = done ? "" : rooms[level].clue;
+  $("form").hidden = done;
+  $("answer").value = "";
+}
+
+$("form").onsubmit = (event) => {
+  event.preventDefault();
+  if ($("answer").value.trim().toLowerCase() === rooms[level].answer) {
+    level++;
+    $("message").textContent = "Unlocked!";
+    show();
+  } else {
+    $("message").textContent = "Still locked. Try again.";
+  }
+};
+
+$("restart").onclick = () => { level = 0; $("message").textContent = ""; show(); };
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplayer quiz</title>
+<style>
+  body { font: 20px system-ui, sans-serif; text-align: center; max-width: 500px; margin: auto; background: #1d1b3a; color: #fff; padding: 20px; }
+  input, button { font: inherit; padding: 8px 12px; margin: 4px; border-radius: 8px; border: 0; }
+  #options button { display: block; width: 100%; }
+  a { color: #ffd43b; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<a href="index.html">← Menu</a>
+<h1>Multiplayer quiz</h1>
+
+<form id="join">
+  <input id="name" placeholder="Your name" maxlength="15" required><br>
+  <button type="button" id="create">Create room</button>
+  <button type="button" id="enter">Enter invite code</button>
+  <div id="codeBox" hidden>
+    <input id="code" placeholder="Invite code" maxlength="10" required>
+    <button>Join</button>
+  </div>
+</form>
+
+<div id="game" hidden>
+  <h3 id="roomLine"></h3>
+  <button id="start">Start for everyone</button>
+  <h2 id="question">Waiting for players...</h2>
+  <div id="options"></div>
+  <h3>Scores</h3>
+  <div id="scores"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient("https://alskpgaqwgcnmzjtmjpf.supabase.co", "sb_publishable_sLg3S234RTJ9xltoOZ9ZRA_28eQSoTu");
+const $ = (id) => document.getElementById(id);
+// the first option is the correct one; they get mixed up on screen
+const questions = [
+  ["What does HTML describe?", "Page structure", "Page colours", "A database"],
+  ["Which is used for styling?", "CSS", "SQL", "USB"],
+  ["What is 7 x 8?", "56", "54", "64"],
+  ["Which planet is called red?", "Mars", "Venus", "Jupiter"],
+  ["What does CRUD start with?", "Create", "Copy", "Compile"]
+];
+let channel, me, score = 0, timer;
+
+function make(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function ask(i) {
+  $("options").replaceChildren();
+  if (i === questions.length) {
+    $("question").textContent = "Finished! 🎉";
+    $("start").hidden = false;
+    return;
+  }
+  const [text, ...options] = questions[i];
+  const right = options[0];
+  $("question").textContent = text;
+  options.sort(() => Math.random() - 0.5).forEach((option) => {
+    const b = make("button", option);
+    b.onclick = () => {
+      [...$("options").children].forEach((x) => x.disabled = true);
+      if (option === right) {
+        score++;
+        channel.track({ name: me, score });
+      }
+      b.textContent += option === right ? " ✅" : " ❌";
+    };
+    $("options").append(b);
+  });
+  timer = setTimeout(() => ask(i + 1), 8000);
+}
+
+$("join").onsubmit = (event) => {
+  event.preventDefault();
+  me = $("name").value.trim();
+  const code = $("code").value.trim().toLowerCase();
+  $("roomLine").textContent = "Invite code: " + code;
+  channel = db.channel("quiz-" + code, { config: { broadcast: { self: true } } });
+  channel
+    .on("presence", { event: "sync" }, () => {
+      const players = Object.values(channel.presenceState()).map((p) => p.at(-1));
+      players.sort((a, b) => b.score - a.score);
+      $("scores").replaceChildren(...players.map((p) => make("p", p.name + ": " + p.score)));
+    })
+    .on("broadcast", { event: "start" }, () => {
+      clearTimeout(timer);
+      score = 0;
+      channel.track({ name: me, score });
+      $("start").hidden = true;
+      ask(0);
+    })
+    .subscribe((status) => {
+      if (status !== "SUBSCRIBED") return;
+      channel.track({ name: me, score });
+      $("join").hidden = true;
+      $("game").hidden = false;
+    });
+};
+
+$("create").onclick = () => {
+  $("code").value = Math.random().toString(36).slice(2, 8);
+  $("join").requestSubmit();
+};
+
+$("enter").onclick = () => {
+  $("codeBox").hidden = false;
+  $("code").focus();
+};
+
+$("start").onclick = () => channel.send({ type: "broadcast", event: "start", payload: {} });
+</script>
+</body>
+</html>
