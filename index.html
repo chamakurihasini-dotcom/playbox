@@ -7,10 +7,9 @@
 <style>
   body { font: 18px system-ui, sans-serif; text-align: center; max-width: 420px; margin: auto; padding: 20px; background: #1d1b3a; color: #fff; }
   button { font: inherit; padding: 12px; border: 0; border-radius: 10px; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
   #menu button { display: block; width: 100%; margin: 10px 0; }
   #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
-  #board button { aspect-ratio: 1; font-size: 32px; opacity: 1; color: #000; }
+  #board button { aspect-ratio: 1; font-size: 32px; color: #000; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -20,8 +19,8 @@
 <div id="menu">
   <button id="playMemory">Memory match</button>
   <button onclick="location.href='puzzle.html'">Daily puzzle</button>
- <button onclick="location.href='quiz.html'">Multiplayer quiz</button>
- <button onclick="location.href='escape.html'">Campus escape</button>
+  <button onclick="location.href='quiz.html'">Multiplayer quiz</button>
+  <button onclick="location.href='escape.html'">Campus escape</button>
 </div>
 
 <div id="memory" hidden>
@@ -79,4 +78,9 @@ function flip(card, icon) {
   $("info").textContent = pairs === 8 ? "You won in " + moves + " moves! 🎉" : "Moves: " + moves;
 }
 
-$("playMemory").onclick = () => {
+$("playMemory").onclick = () => { $("menu").hidden = true; $("memory").hidden = false; newGame(); };
+$("back").onclick = () => { $("menu").hidden = false; $("memory").hidden = true; };
+$("again").onclick = newGame;
+</script>
+</body>
+</html>
