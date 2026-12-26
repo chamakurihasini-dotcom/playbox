@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory match</title>
+<style>
+  body { font: 18px system-ui, sans-serif; text-align: center; max-width: 420px; margin: auto; padding: 20px; background: #1d1b3a; color: #fff; }
+  button { font: inherit; padding: 12px; border: 0; border-radius: 10px; }
+  #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
+  #board button { aspect-ratio: 1; font-size: 32px; color: #000; }
+  a { color: #ffd43b; }
+</style>
+</head>
+<body>
+<a href="index.html">← Menu</a>
+<h1>Memory match</h1>
+<p id="info"></p>
+<div id="board"></div>
+<button id="again">New game</button>
+
+<script>
+const info = document.getElementById("info");
+const board = document.getElementById("board");
+const icons = ["🍎", "🚀", "🐼", "⚽", "🎸", "🌵", "🍩", "🐙"];
+let first, busy, moves, pairs, round = 0;
+
+function newGame() {
+  first = null; busy = false; moves = 0; pairs = 0; round++;
+  info.textContent = "Find all 8 pairs";
+  const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+  board.replaceChildren(...deck.map((icon) => {
+    const card = document.createElement("button");
+    card.textContent = "?";
+    card.onclick = () => flip(card, icon);
+    return card;
+  }));
+}
+
+function flip(card, icon) {
+  if (busy || card.textContent !== "?") return;
+  card.textContent = icon;
+  if (!first) { first = card; return; }
+  moves++;
+  if (first.textContent === icon) {
+    pairs++;
+    first = null;
+  } else {
+    busy = true;
+    const other = first, thisRound = round;
+    setTimeout(() => {
+      if (thisRound !== round) return;
+      card.textContent = other.textContent = "?";
+      first = null;
+      busy = false;
+    }, 800);
+  }
+  info.textContent = pairs === 8 ? "You won in " + moves + " moves! 🎉" : "Moves: " + moves;
+}
+
+document.getElementById("again").onclick = newGame;
+newGame();
+</script>
+</body>
+</html>
