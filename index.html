@@ -6,81 +6,14 @@
 <title>PlayBox</title>
 <style>
   body { font: 18px system-ui, sans-serif; text-align: center; max-width: 420px; margin: auto; padding: 20px; background: #1d1b3a; color: #fff; }
-  button { font: inherit; padding: 12px; border: 0; border-radius: 10px; cursor: pointer; }
-  #menu button { display: block; width: 100%; margin: 10px 0; }
-  #board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0; }
-  #board button { aspect-ratio: 1; font-size: 32px; color: #000; }
-  [hidden] { display: none !important; }
+  a { display: block; margin: 10px 0; padding: 14px; border-radius: 10px; background: #f0f0f0; color: #000; text-decoration: none; }
 </style>
 </head>
 <body>
 <h1>PlayBox</h1>
-
-<div id="menu">
-  <button id="playMemory">Memory match</button>
-  <button onclick="location.href='puzzle.html'">Daily puzzle</button>
-  <button onclick="location.href='quiz.html'">Multiplayer quiz</button>
-  <button onclick="location.href='escape.html'">Campus escape</button>
-</div>
-
-<div id="memory" hidden>
-  <p id="info"></p>
-  <div id="board"></div>
-  <button id="again">New game</button>
-  <button id="back">Menu</button>
-</div>
-
-<script>
-const $ = (id) => document.getElementById(id);
-const icons = ["🍎", "🚀", "🐼", "⚽", "🎸", "🌵", "🍩", "🐙"];
-let first = null, busy = false, moves = 0, pairs = 0, round = 0;
-
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
-
-function newGame() {
-  first = null; busy = false; moves = 0; pairs = 0; round++;
-  $("info").textContent = "Find all 8 pairs";
-  $("board").replaceChildren(...shuffle([...icons, ...icons]).map(makeCard));
-}
-
-function makeCard(icon) {
-  const card = document.createElement("button");
-  card.textContent = "?";
-  card.onclick = () => flip(card, icon);
-  return card;
-}
-
-function flip(card, icon) {
-  if (busy || card.textContent !== "?") return;
-  card.textContent = icon;
-  if (!first) { first = card; return; }
-
-  moves++;
-  if (first.textContent === icon) {
-    pairs++;
-    first = null;
-  } else {
-    busy = true;
-    const other = first, thisRound = round;
-    setTimeout(() => {
-      if (thisRound !== round) return;
-      card.textContent = other.textContent = "?";
-      first = null;
-      busy = false;
-    }, 800);
-  }
-  $("info").textContent = pairs === 8 ? "You won in " + moves + " moves! 🎉" : "Moves: " + moves;
-}
-
-$("playMemory").onclick = () => { $("menu").hidden = true; $("memory").hidden = false; newGame(); };
-$("back").onclick = () => { $("menu").hidden = false; $("memory").hidden = true; };
-$("again").onclick = newGame;
-</script>
+<a href="memory.html">Memory match</a>
+<a href="puzzle.html">Daily puzzle</a>
+<a href="quiz.html">Multiplayer quiz</a>
+<a href="escape.html">Campus escape</a>
 </body>
 </html>
